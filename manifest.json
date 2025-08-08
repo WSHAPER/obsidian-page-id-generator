@@ -1,11 +1,11 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "obsidian-page-id-generator",
+	"name": "Page ID Generator",
 	"version": "1.0.0",
 	"minAppVersion": "0.15.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"description": "Automatically inserts HTML page comment IDs after markdown separators while skipping YAML frontmatter. Provides Create, Update, and Remove commands.",
+	"author": "Plugin Developer",
+	"authorUrl": "",
+	"fundingUrl": "",
 	"isDesktopOnly": false
 }

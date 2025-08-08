@@ -1,94 +1,259 @@
-# Obsidian Sample Plugin
+# Obsidian Page ID Generator
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+An Obsidian plugin that automatically inserts HTML page comment IDs after markdown separators while intelligently skipping YAML frontmatter and avoiding code blocks and tables.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+## Overview
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open Sample Modal" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+This plugin helps you add sequential HTML comment identifiers to your markdown documents, making it easier to reference specific sections or pages. It automatically detects horizontal rules (`---`) in your document and inserts HTML comments like `<!--page:1-->`, `<!--page:2-->`, etc.
 
-## First time developing plugins?
+## Features
 
-Quick starting guide for new plugin devs:
+- **Smart Detection**: Automatically finds markdown separators (`---`) after YAML frontmatter
+- **Context Awareness**: Avoids inserting IDs inside code blocks, tables, or other special contexts
+- **Three Operation Modes**: Create, Update, and Remove page IDs
+- **Customizable**: Configure prefix, starting number, and formatting options
+- **Idempotent Operations**: Safe to run multiple times without duplicating IDs
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+## Installation
 
-## Releasing new releases
+### Manual Installation
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+1. Download or clone this repository
+2. Copy the plugin folder to your vault's `.obsidian/plugins/` directory
+3. Enable the plugin in Obsidian's Community Plugins settings
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+### Building from Source
 
-## Adding your plugin to the community plugin list
-
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
-
-## How to use
-
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
-
-## Manually installing the plugin
-
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
-
-## Improve code quality with eslint (optional)
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- To use eslint with this project, make sure to install eslint from terminal:
-  - `npm install -g eslint`
-- To use eslint to analyze this project use this command:
-  - `eslint main.ts`
-  - eslint will then create a report with suggestions for code improvement by file and line number.
-- If your source code is in a folder, such as `src`, you can use eslint with this command to analyze all files in that folder:
-  - `eslint .\src\`
-
-## Funding URL
-
-You can include funding URLs where people who use your plugin can financially support it.
-
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
-
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+```bash
+cd obsidian-page-id-generator
+npm install
+npm run build
 ```
 
-If you have multiple URLs, you can also do:
+## Usage
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
+**IMPORTANT**: Commands only appear in the Command Palette when you have a **markdown file open and active**.
+
+The plugin provides three commands accessible through the Command Palette (`Ctrl/Cmd + P`):
+
+### 📝 Step-by-Step Usage:
+
+1. **Open a markdown file** (`.md`) in your Obsidian vault
+2. **Click inside the editor** to make it active
+3. **Open Command Palette** with `Ctrl+P` (Windows/Linux) or `Cmd+P` (Mac)
+4. **Search for "Page ID"** or type the full command name
+
+### 🎯 Available Commands:
+
+#### 1. **Page ID Generator: Create Page IDs**
+- **Function**: Adds page IDs only where they're missing (idempotent)
+- **Use Case**: Initial setup or adding IDs to new separators
+- **Safe to run multiple times**
+
+#### 2. **Page ID Generator: Update Page IDs**
+- **Function**: Refreshes all page IDs with sequential numbering
+- **Use Case**: After reordering content or when numbering gets out of sync
+- **Removes old IDs and creates fresh sequential ones**
+
+#### 3. **Page ID Generator: Remove Page IDs**
+- **Function**: Removes all page ID comments from the document
+- **Use Case**: Cleaning up or changing approach
+- **Uses strict RegEx matching for safe removal**
+
+### 🚨 Troubleshooting
+
+If commands don't appear in the Command Palette:
+- ✅ Ensure a markdown file is open and active
+- ✅ Make sure the plugin is enabled in Settings → Community Plugins
+- ✅ Try restarting Obsidian
+- ✅ See [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) for detailed help
+
+## Examples
+
+### Before Processing
+
+```markdown
+---
+title: My Document
+author: John Doe
+---
+
+# Introduction
+
+This is the introduction section.
+
+---
+
+# Chapter 1
+
+This is the first chapter.
+
+---
+
+# Chapter 2
+
+This is the second chapter.
+
+---
 ```
 
-## API Documentation
+### After Running "Create Page IDs"
 
-See https://github.com/obsidianmd/obsidian-api
+```markdown
+---
+title: My Document
+author: John Doe
+---
+
+# Introduction
+
+This is the introduction section.
+
+---
+<!--page:1-->
+
+# Chapter 1
+
+This is the first chapter.
+
+---
+<!--page:2-->
+
+# Chapter 2
+
+This is the second chapter.
+
+---
+<!--page:3-->
+```
+
+## Smart Context Handling
+
+The plugin intelligently avoids inserting page IDs in inappropriate contexts:
+
+### Code Blocks (Ignored)
+````markdown
+```javascript
+// This separator won't get a page ID
+---
+const example = "code";
+```
+````
+
+### Tables (Ignored)
+```markdown
+| Column 1 | Column 2 |
+|----------|----------|
+| Data     | Data     |
+```
+
+### YAML Frontmatter (Correctly Skipped)
+```markdown
+---
+title: Document Title
+tags: [example, demo]
+---
+
+# Content starts here...
+
+---  ← This separator will get <!--page:1-->
+
+# More content
+
+---  ← This separator will get <!--page:2-->
+```
+
+**Important**: The plugin completely ignores frontmatter delimiters and only processes separators in the actual document content.
+
+## Configuration
+
+Access plugin settings through `Settings > Community Plugins > Page ID Generator`:
+
+### Page ID Prefix
+- **Default**: `page`
+- **Description**: The prefix used in HTML comments
+- **Example**: `page` creates `<!--page:1-->`, `section` creates `<!--section:1-->`
+
+### Insert Blank Line
+- **Default**: `true`
+- **Description**: Add a blank line before the page ID comment for better readability
+
+### Starting Number
+- **Default**: `1`
+- **Description**: The number to start counting from
+- **Example**: Set to `0` for zero-based indexing
+
+## Technical Details
+
+### Dependencies
+- **gray-matter**: For robust YAML frontmatter parsing
+- **Obsidian API**: For editor integration and command registration
+
+### Architecture
+- Uses the Editor API for real-time changes with automatic undo support
+- Implements idempotent operations for safe repeated execution
+- Processes documents in reverse order to maintain line positions during insertion
+
+### Performance
+- Optimized for large documents with chunked processing
+- Minimal memory footprint using efficient string operations
+- Fast separator detection with context-aware parsing
+
+## Development
+
+### Project Structure
+```
+obsidian-page-id-generator/
+├── main.ts              # Main plugin logic
+├── manifest.json        # Plugin metadata
+├── package.json         # Dependencies and scripts
+├── tsconfig.json        # TypeScript configuration
+└── README.md           # This file
+```
+
+### Building
+```bash
+npm install       # Install dependencies
+npm run dev       # Development build with watch
+npm run build     # Production build
+```
+
+### Testing
+Test the plugin with various document structures:
+- Documents with YAML frontmatter
+- Documents without frontmatter
+- Documents with code blocks
+- Documents with tables
+- Large documents (10,000+ lines)
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+## License
+
+MIT License - see LICENSE file for details.
+
+## Support
+
+- **Issues**: Report bugs or request features through GitHub issues
+- **Documentation**: Check the Obsidian Plugin Development documentation
+- **Community**: Join the Obsidian Discord for plugin development discussion
+
+## Changelog
+
+### v1.0.0
+- Initial release
+- Three core commands: Create, Update, Remove
+- Smart context detection for code blocks and tables
+- YAML frontmatter handling with gray-matter
+- Configurable settings panel
+- Comprehensive error handling and user feedback
+
+---
+
+**Note**: This plugin modifies your markdown files. While it's designed to be safe and includes undo support through Obsidian's editor API, consider backing up important documents before first use.
